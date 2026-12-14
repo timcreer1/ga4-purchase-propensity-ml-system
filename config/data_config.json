@@ -1,0 +1,36 @@
+{
+  "source_table": "ga4-project-490603.ga4_capstone.events_base",
+  "public_source_table": "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*",
+  "source_start_date": "2020-11-01",
+  "source_end_date_exclusive": "2021-02-01",
+  "first_eligible_session_date": "2020-11-02",
+  "prediction_landmark": "event_5",
+  "minimum_observed_events": 5,
+  "prediction_horizon_minutes": 30,
+  "target_column": "y_purchase_30m",
+  "timestamp_tie_policy": "include_scoring_timestamp_bucket",
+  "exclude_previous_purchases": true,
+  "exclude_incomplete_horizons": true,
+  "timezone": "UTC",
+  "bq_dataset": "ga4_propensity_ml",
+  "bq_location": "US",
+  "random_state": 42,
+  "splits": {
+    "train": {
+      "start": "2020-11-02",
+      "end_exclusive": "2020-12-27"
+    },
+    "tune": {
+      "start": "2020-12-27",
+      "end_exclusive": "2021-01-10"
+    },
+    "calibration": {
+      "start": "2021-01-10",
+      "end_exclusive": "2021-01-17"
+    },
+    "test": {
+      "start": "2021-01-17",
+      "end_exclusive": "2021-02-01"
+    }
+  }
+}

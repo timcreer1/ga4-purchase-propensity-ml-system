@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+duckdb
+matplotlib
+jupyter
+ipykernel
+pytest
+google-cloud-bigquery
+db-dtypes

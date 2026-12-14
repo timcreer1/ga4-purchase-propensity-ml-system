@@ -1,0 +1,37 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+credentials.json
+service-account*.json
+*.pem
+*.key
+
+# Local development
+.DS_Store
+.vscode/
+
+# Reference and generated datasets
+data/reference/*
+data/raw/*
+data/processed/*
+data/samples/*
+
+# Generated model artifacts
+models/*
+*.joblib
+*.pkl
+
+# Generated analytical outputs
+outputs/tables/*
+outputs/figures/*
+outputs/monitoring/*
+
+!.gitkeep
