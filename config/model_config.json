@@ -1,0 +1,31 @@
+{
+  "random_state": 42,
+  "target_column": "y_purchase_30m",
+  "selection_metric": "average_precision",
+  "training_split": "train",
+  "tuning_split": "tune",
+  "calibration_split": "calibration",
+  "test_split": "test",
+  "categorical_min_frequency": 20,
+  "ranking_top_fractions": [0.01, 0.02, 0.05],
+  "ranking_top_counts": [100, 250],
+  "logistic_regression": {
+    "C": 1.0,
+    "max_iter": 2000,
+    "solver": "lbfgs"
+  },
+  "lightgbm": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "max_depth": -1,
+    "min_child_samples": 100,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.1,
+    "reg_lambda": 1.0,
+    "n_jobs": 4,
+    "verbosity": -1
+  }
+}
