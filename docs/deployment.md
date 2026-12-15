@@ -81,3 +81,30 @@ not implement authentication, HTTPS termination or rate limiting.
 
 The model is a historical proof of concept, not a validated
 live production service.
+
+
+## 9. Interactive Streamlit application
+
+Install dependencies:
+
+    python -m pip install -r app/requirements.txt
+
+Launch the application:
+
+    python -m streamlit run app/streamlit_app.py
+
+The application includes five pages:
+
+- Executive overview and system architecture.
+- Individual session prediction and TreeSHAP explanations.
+- Validated batch prediction.
+- Independent model performance.
+- Historical model monitoring and feature drift heatmaps.
+
+The application loads the frozen model directly using the
+shared validated inference functions.
+
+No separate API server or Google Cloud connection is required.
+
+Uploaded demonstration files should contain synthetic or
+approved public data only.
