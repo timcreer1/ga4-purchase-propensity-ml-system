@@ -1,0 +1,73 @@
+{
+  "model_version": "1.0.0",
+  "artifact_sha256": "c351252110dfd8f622a3e68181d889362f800bce443360853bb72641b8f12c00",
+  "selected_model": "lightgbm_moderate_balanced",
+  "test_rows": 43997,
+  "test_positives": 569,
+  "test_prevalence": 0.012932699956815237,
+  "monitoring_windows": 3,
+  "monitoring_type": "historical_replay",
+  "shap_output_scale": "uncalibrated_log_odds",
+  "files": [
+    {
+      "file": "test_model_metrics.csv",
+      "rows": 5,
+      "sha256": "5a6a45b442075b66bb24e5b784c20accade795dba2e8838fdca97a51ecb8a714"
+    },
+    {
+      "file": "test_ranking_metrics.csv",
+      "rows": 25,
+      "sha256": "b9f8df8a5a11b853f97fae848c56c037fbef8b8bbfa26218b77e91f9619cbc56"
+    },
+    {
+      "file": "test_calibration_reliability.csv",
+      "rows": 20,
+      "sha256": "2a09e144c889794c1000890db14f8ed92f5fd64fd505d54dcfa79629af252189"
+    },
+    {
+      "file": "shap_feature_importance.csv",
+      "rows": 36,
+      "sha256": "c64dec5bcdcf69c6b6e949515bf5930cad691500e6db2808cc86795f87fbe823"
+    },
+    {
+      "file": "shap_group_importance.csv",
+      "rows": 10,
+      "sha256": "c045a4af435fc07139343de57884e42739771aa3dca578a41df9b2c93a6c2c4e"
+    },
+    {
+      "file": "feature_group_ablation.csv",
+      "rows": 11,
+      "sha256": "06774bf2996b1f265990cf95d85d02c9d6c683f53ced248065ca44e1a0e7091e"
+    },
+    {
+      "file": "api_latency_benchmark.csv",
+      "rows": 4,
+      "sha256": "688b6f01ee54bf4bdab70e9227388e3bee10bef4d2a02a10e8bf545a2a781126"
+    },
+    {
+      "file": "monitoring_summary.csv",
+      "rows": 3,
+      "sha256": "6ac6076b217d35c65444eb9f0514bbe108b3f4395132ab4d0979cb9272726674"
+    },
+    {
+      "file": "feature_drift.csv",
+      "rows": 111,
+      "sha256": "0b1d67032a2c673e34bc99e9ac053446279949819287cdd795e52bbb901826e0"
+    },
+    {
+      "file": "prediction_drift.csv",
+      "rows": 3,
+      "sha256": "3eb4b680f2327715d559e9ebc5eacb90c55620bbc8ac21bdaf1e2d8e8f0cfec8"
+    },
+    {
+      "file": "data_quality_monitoring.csv",
+      "rows": 60,
+      "sha256": "7c9f3cf2998d574d16b4e749f24141351b974a29bc1f424fa7d1eebf20fa3552"
+    },
+    {
+      "file": "performance_monitoring.csv",
+      "rows": 6,
+      "sha256": "81e8196e16ca3b496f7d98f86b61071fd7a73eca0ad99b4572841cd675a932ec"
+    }
+  ]
+}

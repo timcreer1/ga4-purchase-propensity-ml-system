@@ -1,3 +1,4 @@
+altair==6.4.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
@@ -48,6 +49,7 @@ ipython==9.19.1
 ipython_pygments_lexers==1.2.0
 ipywidgets==8.1.9
 isoduration==20.11.0
+itsdangerous==2.2.0
 jedi==0.20.2
 Jinja2==3.1.6
 joblib==1.6.0
@@ -105,12 +107,14 @@ pyasn1_modules==0.4.2
 pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
+pydeck==0.9.4
 Pygments==2.21.0
 pyparsing==3.3.3
 pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-json-logger==4.2.0
+python-multipart==0.0.34
 PyYAML==6.0.4
 pyzmq==27.3.0
 referencing==0.37.0
@@ -129,6 +133,7 @@ slicer==0.0.8
 soupsieve==4.1.5
 stack-data==0.6.3
 starlette==1.10.0
+streamlit==1.68.0
 terminado==0.19.0
 threadpoolctl==3.8.0
 tornado==6.6.2
