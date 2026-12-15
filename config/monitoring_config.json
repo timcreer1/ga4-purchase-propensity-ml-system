@@ -1,0 +1,20 @@
+{
+  "reference_split": "train",
+  "prediction_reference_split": "calibration",
+  "replay_split": "test",
+  "window_days": 7,
+  "prediction_horizon_minutes": 30,
+  "numeric_bins": 10,
+  "categorical_min_frequency": 20,
+  "psi_warning_threshold": 0.10,
+  "psi_alert_threshold": 0.25,
+  "missing_rate_change_threshold": 0.05,
+  "unseen_category_threshold": 0.01,
+  "minimum_performance_sessions": 1000,
+  "minimum_performance_positives": 20,
+  "minimum_ap_lift": 2.0,
+  "maximum_calibration_gap": 0.005,
+  "maximum_item_quantity": 1000,
+  "review_fraction": 0.05,
+  "psi_epsilon": 0.000001
+}
