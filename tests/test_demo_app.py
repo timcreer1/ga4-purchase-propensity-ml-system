@@ -121,6 +121,7 @@ def test_demo_results_integrity():
 # Streamlit application integration tests
 #------------------------------------------------------------------------------
 @pytest.mark.parametrize("page", [
+    "Overview",
     "Session prediction",
     "Batch scoring",
     "Model performance",
@@ -144,6 +145,10 @@ def test_application_prediction():
         str(APP_PATH), default_timeout=30
     ).run()
 
+    app.sidebar.radio[0].set_value("Session prediction").run()
+
+    assert len(app.exception) == 0
+
     button = next(
         button for button in app.button
         if button.label == "Predict purchase probability"
@@ -165,3 +170,103 @@ def test_application_prediction():
     expected = reference["prediction"]["purchase_probability"]
 
     assert metric.value == f"{expected:.2%}"
+
+
+#------------------------------------------------------------------------------
+# Showcase landing page and automatic demonstration tests
+#------------------------------------------------------------------------------
+def test_default_landing_page():
+
+    app = AppTest.from_file(
+        str(APP_PATH), default_timeout=30
+    ).run()
+
+    assert len(app.exception) == 0
+    assert app.sidebar.radio[0].value == "Overview"
+    assert len(app.metric) >= 8
+
+
+def test_automatic_session_prediction():
+
+    app = AppTest.from_file(
+        str(APP_PATH), default_timeout=30
+    ).run()
+
+    app.sidebar.radio[0].set_value("Session prediction").run()
+
+    assert len(app.exception) == 0
+
+    metric = next(
+        metric for metric in app.metric
+        if metric.label == "Purchase probability"
+    )
+
+    reference = json.loads(
+        (PROJECT_DIR / "data/samples/expected_prediction.json").read_text()
+    )
+
+    expected = reference["prediction"]["purchase_probability"]
+
+    assert metric.value == f"{expected:.2%}"
+
+
+def test_automatic_batch_prediction():
+
+    app = AppTest.from_file(
+        str(APP_PATH), default_timeout=30
+    ).run()
+
+    app.sidebar.radio[0].set_value("Batch scoring").run()
+
+    assert len(app.exception) == 0
+
+    metric = next(
+        metric for metric in app.metric
+        if metric.label == "Sessions scored"
+    )
+
+    assert metric.value == "3"
+
+
+def test_monitoring_windows():
+
+    app = AppTest.from_file(
+        str(APP_PATH), default_timeout=30
+    ).run()
+
+    app.sidebar.radio[0].set_value("Model monitoring").run()
+
+    assert len(app.exception) == 0
+
+    windows = list(app.selectbox[0].options)
+
+    for window in windows:
+
+        app.selectbox[0].select(window).run()
+
+        assert len(app.exception) == 0
+
+
+#------------------------------------------------------------------------------
+# Overview navigation
+#------------------------------------------------------------------------------
+@pytest.mark.parametrize("label,destination", [
+    ("Try a prediction", "Session prediction"),
+    ("Explore model results", "Model performance"),
+    ("Inspect model monitoring", "Model monitoring")
+])
+def test_overview_navigation(label, destination):
+
+    app = AppTest.from_file(
+        str(APP_PATH), default_timeout=30
+    ).run()
+
+    button = next(
+        button for button in app.button
+        if button.label == label
+    )
+
+    button.click().run()
+
+    assert len(app.exception) == 0
+    assert app.sidebar.radio[0].value == destination

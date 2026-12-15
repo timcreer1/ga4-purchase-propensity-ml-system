@@ -10,6 +10,13 @@ sys.path.insert(0, str(PROJECT_DIR))
 import pandas as pd
 import streamlit as st
 
+from app.charts import (
+    metric_card, horizontal_chart, reliability_chart,
+    drift_heatmap, feature_label
+)
+
+from app.overview import render_overview
+from src.input_schema import SessionFeatures
 from src.inference import load_model_artifact
 from src.serving import score_sessions, score_feature_frame
 from src.explainability import explain_predictions
@@ -46,16 +53,19 @@ tables, metadata = load_results(manifest["artifact_sha256"])
 #------------------------------------------------------------------------------
 # Sidebar navigation
 #------------------------------------------------------------------------------
-st.sidebar.title("GA4 Propensity ML")
+st.sidebar.title("Propensity Intelligence")
+st.sidebar.caption("ECOMMERCE ML SYSTEM")
 
 page = st.sidebar.radio(
     "Navigation",
     [
+        "Overview",
         "Session prediction",
         "Batch scoring",
         "Model performance",
         "Model monitoring"
-    ]
+    ],
+    key="navigation"
 )
 
 st.sidebar.divider()
@@ -77,13 +87,14 @@ def session_prediction():
         "within 30 minutes of the fifth-event scoring landmark."
     )
 
-    scenario = st.selectbox(
-        "Customer session scenario",
-        SCENARIOS,
-        index=1
-    )
+    with st.expander("Configure customer session", expanded=False), \
+         st.form("session_prediction_form"):
 
-    with st.form("session_prediction_form"):
+        scenario = st.selectbox(
+            "Customer session scenario",
+            SCENARIOS,
+            index=1
+        )
 
         col1, col2, col3 = st.columns(3)
 
@@ -164,16 +175,26 @@ def session_prediction():
             type="primary"
         )
 
-    if not submitted:
-        st.info("Configure a synthetic session and generate a prediction.")
-        return
+    if submitted or "scored_session" not in st.session_state:
 
-    country, region = location.split(" — ")
-    source, medium = channel_mapping[channel]
+        country, region = location.split(" — ")
+        source, medium = channel_mapping[channel]
 
-    session = build_session(
-        scenario, elapsed, session_number, device,
-        hour, days[day], country, region, source, medium
+        session = build_session(
+            scenario, elapsed, session_number, device,
+            hour, days[day], country, region, source, medium
+        )
+
+        st.session_state["scored_session"] = session.model_dump()
+        st.session_state["scored_scenario"] = scenario
+
+    session = SessionFeatures.model_validate(
+        st.session_state["scored_session"]
+    )
+
+    st.caption(
+        "Showing latest scored scenario: "
+        + st.session_state["scored_scenario"]
     )
 
     result = score_sessions(artifact, [session]).iloc[0]
@@ -189,17 +210,17 @@ def session_prediction():
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric(
+    metric_card(c1, 
         "Purchase probability",
         f"{probability:.2%}"
     )
 
-    c2.metric(
+    metric_card(c2, 
         "Calibration-period prevalence",
         f"{reference:.2%}"
     )
 
-    c3.metric(
+    metric_card(c3, 
         "Probability relative to reference",
         f"{probability / reference:.2f}×"
     )
@@ -235,20 +256,31 @@ def session_prediction():
         .drop(columns="absolute_contribution")
     )
 
-    st.subheader("What contributed to this prediction?")
+    st.subheader("Prediction drivers")
+    st.caption("Teal increases the raw model score; amber decreases it.")
 
     left, right = st.columns([2, 1])
 
     with left:
 
-        st.bar_chart(
-            explanation.set_index("feature")["shap_contribution"]
+        horizontal_chart(
+            explanation, "feature", "shap_contribution",
+            "SHAP contribution (raw log-odds)",
+            signed=True
         )
 
     with right:
 
+        display_explanation = explanation.copy()
+        display_explanation["feature"] = (
+            display_explanation["feature"].map(feature_label)
+        )
+
         st.dataframe(
-            explanation.round(4),
+            display_explanation.rename(columns={
+                "feature": "Feature",
+                "shap_contribution": "Contribution"
+            }).round(4),
             hide_index=True
         )
 
@@ -303,20 +335,24 @@ def batch_scoring():
         type=["csv"]
     )
 
-    if uploaded is None:
-
-        st.subheader("Example session inputs")
-        st.dataframe(examples, hide_index=True)
-
-        return
-
     try:
 
-        df = read_batch_csv(uploaded.getvalue())
+        if uploaded is None:
 
-        predictions = score_feature_frame(
-            artifact, df
-        )
+            df = examples.copy()
+
+            st.caption(
+                "Showing predictions for three synthetic customer scenarios."
+            )
+
+            with st.expander("Inspect example feature inputs"):
+                st.dataframe(examples, hide_index=True)
+
+        else:
+
+            df = read_batch_csv(uploaded.getvalue())
+
+        predictions = score_feature_frame(artifact, df)
 
     except (ValueError, TypeError) as error:
 
@@ -340,26 +376,55 @@ def batch_scoring():
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Sessions scored", f"{len(ranked):,}")
+    metric_card(c1, "Sessions scored", f"{len(ranked):,}")
 
-    c2.metric(
+    metric_card(c2, 
         "Mean purchase probability",
         f"{ranked['purchase_probability'].mean():.2%}"
     )
 
-    c3.metric(
+    metric_card(c3, 
         "Highest probability",
         f"{ranked['purchase_probability'].max():.2%}"
     )
 
     st.subheader("Ranked session predictions")
 
+    if uploaded is None:
+        ranked["scenario"] = ranked["input_row"].map(
+            dict(enumerate(SCENARIOS, start=1))
+        )
+
+    plot = ranked.head(20).copy()
+
+    plot["session"] = (
+        plot["scenario"] if uploaded is None
+        else "Input row " + plot["input_row"].astype(str)
+    )
+
+    plot["probability_pct"] = plot["purchase_probability"] * 100
+
+    with st.container(border=True):
+
+        horizontal_chart(
+            plot, "session", "probability_pct",
+            "Calibrated purchase probability (%)"
+        )
+
+    st.caption(
+        "Showing up to 20 highest-scored sessions. "
+        "The table and download contain all scored sessions."
+    )
+
+    display_df = ranked.copy()
+    display_df["purchase_probability"] *= 100
+
     st.dataframe(
-        ranked,
+        display_df,
         hide_index=True,
         column_config={
             "purchase_probability": st.column_config.NumberColumn(
-                "Purchase probability", format="%.4f"
+                "Purchase probability (%)", format="%.2f"
             ),
             "raw_model_score": st.column_config.NumberColumn(
                 "Raw model score", format="%.4f"
@@ -395,10 +460,10 @@ def model_performance():
 
     c1, c2, c3, c4 = st.columns(4)
 
-    c1.metric("Test sessions", f"{metadata['test_rows']:,}")
-    c2.metric("Purchase prevalence", f"{selected['prevalence']:.2%}")
-    c3.metric("Average precision", f"{selected['average_precision']:.4f}")
-    c4.metric("ROC-AUC", f"{selected['roc_auc']:.4f}")
+    metric_card(c1, "Test sessions", f"{metadata['test_rows']:,}")
+    metric_card(c2, "Purchase prevalence", f"{selected['prevalence']:.2%}")
+    metric_card(c3, "Average precision", f"{selected['average_precision']:.4f}")
+    metric_card(c4, "ROC-AUC", f"{selected['roc_auc']:.4f}")
 
     st.subheader("Model comparison")
 
@@ -408,16 +473,18 @@ def model_performance():
 
         st.write("Average precision")
 
-        st.bar_chart(
-            metrics.set_index("model")["average_precision"]
+        horizontal_chart(
+            metrics, "model", "average_precision",
+            "Average precision"
         )
 
     with right:
 
         st.write("Brier score — lower is better")
 
-        st.bar_chart(
-            metrics.set_index("model")["brier_score"]
+        horizontal_chart(
+            metrics, "model", "brier_score",
+            "Brier score (lower is better)"
         )
 
     st.dataframe(
@@ -451,9 +518,9 @@ def model_performance():
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Precision@100", f"{top_100['precision_at_k']:.1%}")
-    c2.metric("Lift@100", f"{top_100['lift_at_k']:.2f}×")
-    c3.metric("Purchases captured", int(top_100["positives_captured"]))
+    metric_card(c1, "Precision@100", f"{top_100['precision_at_k']:.1%}")
+    metric_card(c2, "Lift@100", f"{top_100['lift_at_k']:.2f}×")
+    metric_card(c3, "Purchases captured", int(top_100["positives_captured"]))
 
     ranking["precision_pct"] = ranking["precision_at_k"] * 100
 
@@ -461,11 +528,17 @@ def model_performance():
 
     with left:
         st.write("Precision at review cutoffs (%)")
-        st.bar_chart(ranking.set_index("cutoff")["precision_pct"])
+        horizontal_chart(
+            ranking, "cutoff", "precision_pct",
+            "Precision (%)"
+        )
 
     with right:
         st.write("Lift at review cutoffs")
-        st.bar_chart(ranking.set_index("cutoff")["lift_at_k"])
+        horizontal_chart(
+            ranking, "cutoff", "lift_at_k",
+            "Lift relative to random selection"
+        )
 
     st.subheader("Calibrated probability reliability")
 
@@ -477,11 +550,7 @@ def model_performance():
 
     reliability["perfect_calibration"] = reliability["mean_prediction"]
 
-    st.line_chart(
-        reliability,
-        x="mean_prediction",
-        y=["observed_rate", "perfect_calibration"]
-    )
+    reliability_chart(reliability)
 
     st.caption(
         "Observed purchase rates compared with mean calibrated "
@@ -495,8 +564,9 @@ def model_performance():
 
     importance = tables["shap_feature_importance"].head(12)
 
-    st.bar_chart(
-        importance.set_index("feature")["mean_abs_shap"]
+    horizontal_chart(
+        importance, "feature", "mean_abs_shap",
+        "Mean absolute SHAP contribution"
     )
 
     st.caption(
@@ -547,9 +617,9 @@ def model_monitoring():
 
     c1, c2, c3 = st.columns(3)
 
-    c1.metric("Sessions replayed", f"{summary['n_sessions'].sum():,}")
-    c2.metric("Monitoring windows", len(summary))
-    c3.metric("Windows requiring review", int(review_count))
+    metric_card(c1, "Sessions replayed", f"{summary['n_sessions'].sum():,}")
+    metric_card(c2, "Monitoring windows", len(summary))
+    metric_card(c3, "Windows requiring review", int(review_count))
 
     st.subheader("Monitoring window summary")
 
@@ -567,7 +637,23 @@ def model_monitoring():
     #--------------------------------------------------------------------------
     st.subheader("Feature distribution drift")
 
+    st.caption(
+        "The final monitoring window covers only Sunday, "
+        "31 January 2021. Calendar-related drift should therefore "
+        "be interpreted with caution when comparing this partial "
+        "window against the full training period."
+    )
+
     drift = tables["feature_drift"].copy()
+
+    with st.expander("All-feature drift heatmap"):
+
+        drift_heatmap(drift)
+
+        st.caption(
+            "PSI relative to training data. "
+            "Missingness and unseen-category checks are assessed separately."
+        )
 
     window = st.selectbox(
         "Monitoring window",
@@ -580,8 +666,10 @@ def model_monitoring():
         & drift["model_input"]
     ].sort_values("psi", ascending=False)
 
-    st.bar_chart(
-        selected.head(12).set_index("feature")["psi"]
+    horizontal_chart(
+        selected.head(12), "feature", "psi",
+        "Population Stability Index",
+        drift=True
     )
 
     st.dataframe(
@@ -608,16 +696,18 @@ def model_monitoring():
 
         st.write("Prediction PSI")
 
-        st.bar_chart(
-            summary.set_index("window")["prediction_psi"]
+        horizontal_chart(
+            summary, "window", "prediction_psi",
+            "Prediction PSI", drift=True
         )
 
     with right:
 
         st.write("Settled outcome average precision")
 
-        st.bar_chart(
-            summary.set_index("window")["average_precision"].dropna()
+        horizontal_chart(
+            summary, "window", "average_precision",
+            "Average precision"
         )
 
     performance = tables["performance_monitoring"].copy()
@@ -672,6 +762,7 @@ def model_monitoring():
 # Render the selected application page
 #------------------------------------------------------------------------------
 pages = {
+    "Overview": lambda: render_overview(tables, metadata, manifest),
     "Session prediction": session_prediction,
     "Batch scoring": batch_scoring,
     "Model performance": model_performance,
