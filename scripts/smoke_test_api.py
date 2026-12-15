@@ -42,7 +42,7 @@ def wait_for_health(base_url, timeout=90):
             if result["status"] == "healthy":
                 return result
 
-        except (URLError, TimeoutError):
+        except (URLError, TimeoutError, ConnectionError):
             pass
 
         sleep(2)
