@@ -14,3 +14,7 @@ scipy==1.18.1
 joblib==1.6.0
 seaborn==0.13.2
 shap==0.54.1
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+httpx==0.29.0

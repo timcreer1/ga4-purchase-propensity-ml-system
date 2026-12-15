@@ -35,3 +35,7 @@ outputs/figures/*
 outputs/monitoring/*
 
 !.gitkeep
+
+outputs/predictions/
+
+!data/samples/example_session.json
