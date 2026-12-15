@@ -276,3 +276,17 @@ not a validated live commercial prediction system.
 
 Timothy Creer  
 Master of Data Science (Machine Learning), University of Sydney.
+
+## Licence and data attribution
+
+Original project source code is licensed under the MIT License.
+
+The source dataset is Google's public GA4 obfuscated ecommerce
+sample, accessed through BigQuery.
+
+Raw source data is not redistributed. The model artifact and
+aggregate analytical results are derived from this dataset.
+
+The source dataset, derived assets and third-party dependencies
+remain subject to their applicable terms and are not relicensed
+under this project's source code licence.
