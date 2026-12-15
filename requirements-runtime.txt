@@ -1,0 +1,16 @@
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+lightgbm==4.7.0
+joblib==1.6.0
+pyarrow==26.0.1
+db-dtypes==1.9.0
+fastapi==0.168.1
+uvicorn==0.57.0
+pydantic==2.14.4
+httpx==0.29.0
+starlette==1.10.0
+pydantic-core==2.50.5
+anyio==4.16.0
+threadpoolctl==3.8.0

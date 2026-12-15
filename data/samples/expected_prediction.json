@@ -1,0 +1,8 @@
+{
+  "model_version": "1.0.0",
+  "artifact_sha256": "c351252110dfd8f622a3e68181d889362f800bce443360853bb72641b8f12c00",
+  "prediction": {
+    "raw_model_score": 0.7020058442002429,
+    "purchase_probability": 0.03000358728572085
+  }
+}

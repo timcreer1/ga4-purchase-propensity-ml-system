@@ -1,0 +1,24 @@
+# Exclude everything by default
+**
+
+# Required runtime dependencies
+!requirements-runtime.txt
+
+# Application source code
+!src/
+!src/*.py
+!api/
+!api/*.py
+
+# Project configuration
+!config/
+!config/*.json
+
+# Approved model artifacts only
+!models/
+!models/selected/
+!models/selected/purchase_propensity_v1.joblib
+!models/selected/model_manifest.json
+
+# Dockerfile
+!Dockerfile

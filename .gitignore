@@ -39,3 +39,11 @@ outputs/monitoring/*
 outputs/predictions/
 
 !data/samples/example_session.json
+
+# Distribute only the reviewed, frozen inference artifact
+!models/selected/
+models/selected/*
+!models/selected/purchase_propensity_v1.joblib
+!models/selected/model_manifest.json
+
+!data/samples/expected_prediction.json
