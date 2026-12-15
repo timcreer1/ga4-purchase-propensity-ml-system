@@ -644,6 +644,13 @@ def model_monitoring():
         "window against the full training period."
     )
 
+    st.caption(
+        "The final monitoring window covers only Sunday, "
+        "31 January 2021. Calendar-related drift should therefore "
+        "be interpreted with caution when comparing this partial "
+        "window against the full training period."
+    )
+
     drift = tables["feature_drift"].copy()
 
     with st.expander("All-feature drift heatmap"):

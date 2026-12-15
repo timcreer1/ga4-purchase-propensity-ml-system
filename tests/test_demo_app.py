@@ -270,3 +270,28 @@ def test_overview_navigation(label, destination):
 
     assert len(app.exception) == 0
     assert app.sidebar.radio[0].value == destination
+
+
+#------------------------------------------------------------------------------
+# Overview navigation
+#------------------------------------------------------------------------------
+@pytest.mark.parametrize("label,destination", [
+    ("Try a prediction", "Session prediction"),
+    ("Explore model results", "Model performance"),
+    ("Inspect model monitoring", "Model monitoring")
+])
+def test_overview_navigation(label, destination):
+
+    app = AppTest.from_file(
+        str(APP_PATH), default_timeout=30
+    ).run()
+
+    button = next(
+        button for button in app.button
+        if button.label == label
+    )
+
+    button.click().run()
+
+    assert len(app.exception) == 0
+    assert app.sidebar.radio[0].value == destination

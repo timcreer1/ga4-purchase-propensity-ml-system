@@ -114,6 +114,14 @@ def horizontal_chart(df, category, value, xlabel,
             alt.value(PRIMARY)
         )
 
+    elif category == "cutoff":
+
+        color = alt.condition(
+            alt.datum[category] == "All test sessions",
+            alt.value("#94A3B8"),
+            alt.value(PRIMARY)
+        )
+
     else:
         color = alt.value(PRIMARY)
 
